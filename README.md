@@ -33,33 +33,33 @@ A small, native-first Neovim configuration.
 
 ### 1 Base
 
-| Shortcut           | Action                                   | Mode |
-|--------------------|------------------------------------------|------|
-| `W`                | save file                                | n    |
-| `Q`                | quit                                     | n    |
-| `B`                | delete current buffer                    | n    |
-| `Y`                | yank to system clipboard                 | n, v |
-| `ca`               | copy whole buffer to system clipboard    | n    |
-| `<leader>sc`       | toggle spell check                       | n    |
-| `<leader>sw`       | toggle wrap                              | n    |
+| Shortcut           | Action                                                      | Mode |
+|--------------------|-------------------------------------------------------------|------|
+| `W`                | save file                                                   | n    |
+| `Q`                | quit                                                        | n    |
+| `B`                | delete current buffer                                       | n    |
+| `Y`                | yank to system clipboard                                    | n, v |
+| `ca`               | copy whole buffer to system clipboard                       | n    |
+| `<leader>sc`       | toggle spell check                                          | n    |
+| `<leader>sw`       | toggle wrap                                                 | n    |
 | `<leader><leader>` | jump to the next `<++>` placeholder (insert: markdown only) | n, i |
-| `<leader>vim`      | open this config                         | n    |
-| `<C-o>`            | leave terminal insert mode               | t    |
+| `<leader>vim`      | open this config                                            | n    |
+| `<C-o>`            | leave terminal insert mode                                  | t    |
 
 ### 2 Move
 
-| Shortcut    | Action                                             | Mode    |
-|-------------|----------------------------------------------------|---------|
-| `j` / `k`   | `gj` / `gk` (screen line)                          | n       |
-| `H` / `L`   | go to start / end of line                          | n, v, o |
-| `J` / `K`   | scroll 10 lines down / up (`<C-d>` / `<C-u>`)      | n       |
-| `s`         | quick jump by line number                          | n, v, o |
-| `<C-t>`     | toggle a mark and jump back to it                  | n, i    |
-| `<C-h/j/k/l>` | `<left>` / `<down>` / `<up>` / `<right>`         | i, c    |
-| `<C-a>`     | `<home>` (insert)                                  | i, c    |
-| `<C-e>`     | `<end>` (insert)                                   | i, c    |
-| `<up/down>` | increase / decrease window height                  | n       |
-| `<left/right>` | decrease / increase window width                | n       |
+| Shortcut       | Action                                        | Mode    |
+|----------------|-----------------------------------------------|---------|
+| `j` / `k`      | `gj` / `gk` (screen line)                     | n       |
+| `H` / `L`      | go to start / end of line                     | n, v, o |
+| `J` / `K`      | scroll 10 lines down / up (`<C-d>` / `<C-u>`) | n       |
+| `s`            | quick jump by line number                     | n, v, o |
+| `<C-t>`        | toggle a mark and jump back to it             | n, i    |
+| `<C-h/j/k/l>`  | `<left>` / `<down>` / `<up>` / `<right>`      | i, c    |
+| `<C-a>`        | `<home>` (insert)                             | i, c    |
+| `<C-e>`        | `<end>` (insert)                              | i, c    |
+| `<up/down>`    | increase / decrease window height             | n       |
+| `<left/right>` | decrease / increase window width              | n       |
 
 ### 3 Windows & Panes
 
