@@ -309,7 +309,10 @@ function pd.search()
       if vim.v.hlsearch == 0 then
         return ''
       end
-      local search_info = vim.fn.searchcount({ maxcount = 0, timeout = 100 })
+      local ok, search_info = pcall(vim.fn.searchcount, { maxcount = 0, timeout = 100 })
+      if not ok then
+        return ''
+      end
       return ('[%s/%s]'):format(search_info.current, search_info.total)
     end,
     name = 'search',
@@ -346,6 +349,9 @@ end
 local function get_filesize()
   local size_unit = { 'b', 'k', 'm', 'g' }
   local size = vim.fn.getfsize(vim.fn.expand('%'))
+  if size < 0 then
+    return '0b'
+  end
   local idx = 1
   while size >= 1024 and idx < #size_unit do
     size = size / 1024

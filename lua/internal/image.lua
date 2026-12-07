@@ -23,16 +23,21 @@ local function paste()
 
   if check_have_img() then
     local imagename = vim.fn.input('Enter image name: ')
+    if imagename == '' then
+      return
+    end
     vim.fn.system('xclip -selection clipboard -t image/png -o > ' .. path .. imagename .. '.png')
 
     local row, col = unpack(vim.api.nvim_win_get_cursor(0))
     local line = vim.api.nvim_get_current_line()
     local line_before = string.sub(line, 0, col)
     local line_end = string.sub(line, col + 1)
-    line = line_before .. '![](./img/' .. imagename .. '.png)' .. line_end
+    line = ('%s![%s](./img/%s.png)%s'):format(line_before, imagename, imagename, line_end)
     vim.api.nvim_set_current_line(line)
     vim.api.nvim_win_set_cursor(0, { row, col + 2 })
-    vim.cmd('startinsert')
+    vim.cmd(('normal! v%dl\7'):format(vim.fn.strchars(imagename) - 1))
+  else
+    return
   end
 end
 

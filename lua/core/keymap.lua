@@ -21,7 +21,7 @@ end
 
 local function resolve_mode(key)
   if #key == 0 then
-    return { '' }
+    return { [''] = true }
   end
 
   local modes = {}
@@ -113,8 +113,8 @@ local function index(self, key)
     end
 
     if opts.remap then
-      opts.remap = nil
       opts.noremap = true
+      opts.remap = nil
     elseif opts.noremap == nil then
       opts.noremap = true
     end

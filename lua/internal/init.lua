@@ -111,14 +111,16 @@ au('BufLeave', {
   group = group,
   callback = function()
     if vim.bo.modified then
-      vim.cmd('silent! write')
+      local ok, err = pcall(vim.cmd, 'silent write')
+      if not ok then
+        vim.notify('autosave failed: ' .. tostring(err), vim.log.levels.WARN)
+      end
     end
   end,
 })
 
 au('PackChanged', {
   group = group,
-  once = true,
   callback = function(ev)
     local name, active, kind = ev.data.spec.name, ev.data.spec.active, ev.data.spec.kind
     if name == 'nvim-treesitter' then

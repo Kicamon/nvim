@@ -2,10 +2,6 @@ local api = vim.api
 local note_path = '~/Documents/study/Note/'
 local index_path = note_path .. 'README.md'
 
-local function feedkeys(keys, mode)
-  api.nvim_feedkeys(api.nvim_replace_termcodes(keys, true, true, true), mode, true)
-end
-
 local function open()
   local line = api.nvim_get_current_line()
   local path = string.match(line, '[^/]+(.-)%)')
@@ -25,7 +21,7 @@ local function create()
   local line_end = string.sub(line, ec + 1)
   local line_mid = string.format('[%s](%s)', file_name, file_link)
   api.nvim_set_current_line(line_front .. line_mid .. line_end)
-  feedkeys('<ESC>', 'n')
+  vim.cmd('normal \27vi[\7')
 end
 
 local function open_create()

@@ -1,122 +1,211 @@
 <h1 align="center">
-  Personal Neovim Config“
+  Personal Neovim Config
 </h1>
 
-### Keyboard Shortcuts
+<p align="center">
+  English | <a href="README_ZH.md">简体中文</a>
+</p>
+
+A small, native-first Neovim configuration.
+
+- **Neovim ≥ 0.12** required (`vim.pack`, `vim.lsp.enable` / `vim.lsp.config`)
+- No plugin manager: plugins are installed and version-pinned with `vim.pack`
+  (`nvim-pack-lock.json`), lazily loaded by a ~50-line layer in `lua/modules/`
+- Only 8 plugins; colorscheme, statusline and statuscolumn are hand-written
+- CJK / IME friendly: CJK-aware cursor-word highlight, automatic IME switching,
+  markdown table formatter
+
+## Layout
+
+| Path              | Contents                                                    |
+|-------------------|-------------------------------------------------------------|
+| `init.lua`        | entry point (`vim.loader` + `core` + `internal`)            |
+| `lua/core/`       | options, globals, keymap DSL (`core.keymap`)                |
+| `lua/modules/`    | plugin list, lazy loading, per-plugin setup                 |
+| `lua/internal/`   | self-written features (statusline, surround, jump, wiki, …) |
+| `lsp/`            | one config file per server, picked up by `vim.lsp.enable()` |
+| `after/ftplugin/` | filetype-local mappings (markdown)                          |
+| `colors/`         | `gruvbox` colorscheme                                       |
+
+## Keyboard Shortcuts
 
 `<leader> = <space>`
 
-#### 1 Base
-| Shortcut           | Action                                 | Mode |
-|--------------------|----------------------------------------|------|
-| `W`                | save file                              | n    |
-| `Q`                | quit file                              | n    |
-| `B`                | delete current buffer                  | n    |
-| `N`                | :normal                                | v    |
-| `Y`                | copy selected text to system clipboard | v    |
-| `ca`               | copy full text to system clipboard     | n    |
-| `<leader>sc`       | toggle spell check                     | n    |
-| `<leader>sw`       | toggle wrap                            | n    |
-| `<C-o>`            | escape from terminal input mode        | t    |
-| `<leader><leader>` | move to the next placeholder `<++>`    | n, i |
+### 1 Base
 
-#### 2 Move
-| Shortcut | Action                          | Mode |
-|----------|---------------------------------|------|
-| `j`      | gj                              | n    |
-| `k`      | gk                              | n    |
-| `H`      | cursor to the start of the line | n    |
-| `J`      | cursor down 10 terminal lines   | n    |
-| `K`      | cursor up 10 terminal lines     | n    |
-| `L`      | cursor to the end of the line   | n    |
-| `<C-h>`  | `<left>`                        | i, c |
-| `<C-j>`  | `<down>`                        | i, c |
-| `<C-k>`  | `<up>`                          | i, c |
-| `<C-l>`  | `<right>`                       | i, c |
-| `s`      | quick jump                      | n，v |
+| Shortcut           | Action                                   | Mode |
+|--------------------|------------------------------------------|------|
+| `W`                | save file                                | n    |
+| `Q`                | quit                                     | n    |
+| `B`                | delete current buffer                    | n    |
+| `Y`                | yank to system clipboard                 | n, v |
+| `ca`               | copy whole buffer to system clipboard    | n    |
+| `<leader>sc`       | toggle spell check                       | n    |
+| `<leader>sw`       | toggle wrap                              | n    |
+| `<leader><leader>` | jump to the next `<++>` placeholder (insert: markdown only) | n, i |
+| `<leader>vim`      | open this config                         | n    |
+| `<C-o>`            | leave terminal insert mode               | t    |
 
-#### 3 Panes
-| Shortcut      | Action                                                                | Mode |
-|---------------|-----------------------------------------------------------------------|------|
-| `<leader>sh`  | create a new vertical split screen to the left of the current window  | n    |
-| `<leader>sj`  | create a new split screen to the below of current window              | n    |
-| `<leader>sk`  | create a new split screen to the above of current window              | n    |
-| `<leader>sl`  | create a new vertical split screen to the right of the current window | n    |
-| `<leader>smv` | rotate splits and arrange splits vertically                           | n    |
-| `<leader>smh` | rotate splits and arrange splits horizontally                         | n    |
-| `<C-h>`       | move cursor one window left                                           | n    |
-| `<C-j>`       | move cursor one window down                                           | n    |
-| `<C-k>`       | move cursor one window up                                             | n    |
-| `<C-l>`       | move cursor one window right                                          | n    |
+### 2 Move
 
-#### 4 Edit
-| Shortcut     | Action                    | Mode |
-|--------------|---------------------------|------|
-| `S`          | add surround chars        | v    |
-| `cs`         | change surround chars     | n    |
-| `rs`         | remove surround chars     | n    |
-| `<leader>ss` | quick substitute          | v    |
-| `<leader>P`  | paste image based `xclip` | v    |
+| Shortcut    | Action                                             | Mode    |
+|-------------|----------------------------------------------------|---------|
+| `j` / `k`   | `gj` / `gk` (screen line)                          | n       |
+| `H` / `L`   | go to start / end of line                          | n, v, o |
+| `J` / `K`   | scroll 10 lines down / up (`<C-d>` / `<C-u>`)      | n       |
+| `s`         | quick jump by line number                          | n, v, o |
+| `<C-t>`     | toggle a mark and jump back to it                  | n, i    |
+| `<C-h/j/k/l>` | `<left>` / `<down>` / `<up>` / `<right>`         | i, c    |
+| `<C-a>`     | `<home>` (insert)                                  | i, c    |
+| `<C-e>`     | `<end>` (insert)                                   | i, c    |
+| `<up/down>` | increase / decrease window height                  | n       |
+| `<left/right>` | decrease / increase window width                | n       |
 
-#### 5 Coding
-##### 5.1 Base
-| Shortcut     | Action                             | Mode |
-|--------------|------------------------------------|------|
-| `;f`         | formating code                     | n    |
-| `<leader>cc` | comment code                       | n, v |
-| `<Tab>`      | select next item                   | i, s |
-| `<S-Tab>`    | select prev item                   | i, s |
-| `<CR>`       | accept selected item               | i    |
-| `<F5>`       | code running                       | n    |
-| `<F10>`      | code running with center float win | n    |
+### 3 Windows & Panes
 
-##### 5.2 Lsp
-| Shortcut     | Action                                     | Mode |
-|--------------|--------------------------------------------|------|
-| `<leader>pd` | peek definition with lspsaga               | n    |
-| `<C-o>`      | edit selected definition                   | n    |
-| `<C-v>`      | vsplit and edit selected definition        | n    |
-| `<leader>pr` | peek references with telescope             | n    |
-| `<leader>K`  | show hover doc with lspsaga                | n    |
-| `<leader>rn` | rename selected variable name with lspsaga | n    |
-| `<leader>ca` | show code action with lspsaga              | n    |
-| `<leader>ot` | open outline with lspsaga                  | n    |
-| `d[`         | goto diagnostics prev                      | n    |
-| `d]`         | goto diagnostics next                      | n    |
+| Shortcut      | Action                                                                 | Mode |
+|---------------|------------------------------------------------------------------------|------|
+| `<leader>sh`  | new vertical split on the left                                         | n    |
+| `<leader>sj`  | new split below                                                        | n    |
+| `<leader>sk`  | new split above                                                        | n    |
+| `<leader>sl`  | new vertical split on the right                                        | n    |
+| `<leader>smv` | rotate splits and arrange them vertically                              | n    |
+| `<leader>smh` | rotate splits and arrange them horizontally                            | n    |
+| `<leader>W`   | move to the next window                                                | n    |
+| `<C-h/j/k/l>` | move cursor to the left / down / up / right window                     | n    |
 
-#### 6 File Explorer
-| Shortcut     | Action                               | Mode |
-|--------------|--------------------------------------|------|
-| `<leader>ra` | edit file                            | n    |
-| `<leader>rh` | split left and edit file             | n    |
-| `<leader>rj` | split bottom and edit file           | n    |
-| `<leader>rk` | split top and edit file              | n    |
-| `<leader>rl` | split right and edit file            | n    |
-| `<leader>ff` | fuzzy search files with file name    | n    |
-| `<leader>fw` | fuzzy search files with file content | n    |
-| `<leader>fb` | fuzzy search files with buffer       | n    |
-| `<leader>fo` | fuzzy search oldfiles                | n    |
+### 4 Edit
 
-#### 7 Git
-| Shortcut     | Action                  | Mode |
-|--------------|-------------------------|------|
-| `g[`         | goto git prev hunk      | n    |
-| `g]`         | goto git next hunk      | n    |
-| `<leader>H`  | git preview hunk inline | n    |
-| `<leader>gd` | git diffthis            | n    |
-| `<leader>gr` | git reset hunk          | n    |
+| Shortcut      | Action                                        | Mode |
+|---------------|-----------------------------------------------|------|
+| `S`           | add surround chars                            | v    |
+| `cs`          | change surround chars                         | n    |
+| `rs`          | remove surround chars                         | n    |
+| `<leader>cc`  | toggle comment                                | n, v |
+| `<leader>P`   | paste image from clipboard as markdown link   | n    |
 
-#### 8 Other tools
-| Shortcut        | Action                                                             | Mode |
-|-----------------|--------------------------------------------------------------------|------|
-| `:Chdir`        | jump to the directory where the current buffer                     | n    |
-| `:Chdir silent` | jump to the directory where the current buffer without notify      | n    |
-| `<leader>ww`    | note manager                                                       | n    |
-| `<cr>`          | create or enter note in wiki                                       | n    |
-| `<c-f>`         | toggle float terminal if have not term, create it                  | n, t |
-| `<c-r>`         | toggle float terminal positions(center/right)                      | t    |
+> `S` / `cs` / `rs` support `( [ { <` (padded), quotes and backtick.
 
-### Plugin list
+### 5 Coding
+
+#### 5.1 Editing / completion
+
+| Shortcut     | Action                                      | Mode |
+|--------------|---------------------------------------------|------|
+| `;f`         | format buffer (`:Guard fmt`)                | n, v |
+| `<Tab>`      | select next completion item / snippet fwd   | i    |
+| `<S-Tab>`    | select previous item / snippet back         | i    |
+| `<CR>`       | accept completion                           | i    |
+| `<C-o>`      | trigger / show completion                   | i    |
+| `if` / `af`  | select inner / outer function               | v, o |
+| `ic` / `ac`  | select inner / outer class                  | v, o |
+| `as`         | select enclosing scope                      | v, o |
+
+#### 5.2 LSP
+
+| Shortcut                       | Action                                         | Mode |
+|--------------------------------|------------------------------------------------|------|
+| `<leader>pd`                   | peek definition                                | n    |
+| `<leader>pr`                   | finder: references (lspsaga)                   | n    |
+| `<leader>K`                    | hover documentation                            | n    |
+| `<leader>rn`                   | rename symbol                                  | n    |
+| `<leader>ca`                   | code action                                    | n    |
+| `<leader>dw`                   | diagnostics of the whole workspace             | n    |
+| `<leader>db`                   | diagnostics of the current buffer              | n    |
+| `d[` / `d]`                    | jump to previous / next diagnostic             | n    |
+| `<C-o>`                        | (inside finder) edit the selected entry        | n    |
+| `<C-v>`                        | (inside finder) vsplit and edit the entry      | n    |
+| `:LspClangdSwitchSourceHeader` | switch between source / header (C/C++, clangd) | cmd  |
+| `:LspClangdShowSymbolInfo`     | show clangd symbol info                        | cmd  |
+
+#### 5.3 Running code
+
+| Shortcut      | Action                                      | Mode |
+|---------------|---------------------------------------------|------|
+| `<F5>`        | run current file                            | n    |
+| `<F10>`       | run current file in a centered float window | n    |
+| `:Run`        | run (auto-detect by filetype)               | cmd  |
+| `:Run make`   | run in project root with `make test`        | cmd  |
+| `:Run center` | run in a centered float window              | cmd  |
+
+Built-in commands (`:Run <name>`): `c`, `cpp`, `c_lib`, `cpp_lib`, `go`, `python`,
+`lua`, `sh`, `html`, `markdown`, `make`, plus `center` modifier.
+Defaults are overridable in `lua/internal/code_running/code_running_commands.lua`.
+
+### 6 File Explorer & Fuzzy Find
+
+| Shortcut     | Action                                   | Mode |
+|--------------|------------------------------------------|------|
+| `<leader>ra` | open file with yazi (edit)               | n    |
+| `<leader>rh` | open with yazi, split left               | n    |
+| `<leader>rj` | open with yazi, split bottom             | n    |
+| `<leader>rk` | open with yazi, split top                | n    |
+| `<leader>rl` | open with yazi, split right              | n    |
+| `<leader>ff` | find files by name                       | n    |
+| `<leader>fw` | live grep file contents                  | n    |
+| `<leader>fb` | find open buffers                        | n    |
+| `<leader>fo` | find old files                           | n    |
+| `<leader>fh` | find help tags                           | n    |
+| `<leader>fk` | find keymaps                             | n    |
+
+### 7 Git
+
+| Shortcut     | Action                                        | Mode |
+|--------------|-----------------------------------------------|------|
+| `g[` / `g]`  | previous / next hunk                          | n    |
+| `<leader>H`  | preview hunk inline                           | n    |
+| `<leader>gd` | diff against the previous commit (`diffthis`) | n    |
+| `<leader>gr` | reset hunk                                    | n    |
+
+### 8 Notes (wiki & markdown)
+
+| Shortcut     | Action                                                                       | Mode |
+|--------------|------------------------------------------------------------------------------|------|
+| `<leader>ww` | open the note index (`~/Documents/study/Note`)                               | n    |
+| `<cr>`       | in markdown: open the link under cursor, or create a note from the selection | n, v |
+| `<leader>P`  | paste an image from clipboard as `![name](./img/name.png)`                   | n    |
+| `\|`         | in markdown: insert a column and reformat the table                          | i    |
+
+Markdown insert-mode helpers (both `·` and `,` prefixes work):
+
+| Keys            | Action                          |
+|-----------------|---------------------------------|
+| `·b` / `,b`     | **bold**                        |
+| `·i` / `,i`     | *italic*                        |
+| `·s` / `,s`     | ~~strikethrough~~               |
+| `·h` / `,h`     | ==highlight==                   |
+| `·d` / `,d`     | `inline code`                   |
+| `·c` / `,c`     | fenced code block               |
+| `·m` / `,m`     | task list item                  |
+| `·a` / `,a`     | link                            |
+| `·p` / `,p`     | image                           |
+| `·l` / `,l`     | horizontal rule                 |
+| `·t` / `,t`     | `[toc]`                         |
+| `·1` … `·6`     | heading 1 … 6                   |
+| `《`, `（`, `“` | auto pair, cursor in the middle |
+
+Tables are reformatted automatically when leaving insert mode.
+
+### 9 Terminal
+
+| Shortcut | Action                                                 | Mode |
+|----------|--------------------------------------------------------|------|
+| `<C-f>`  | toggle the floating terminal (create it on first use)  | n, t |
+| `<C-r>`  | toggle the floating terminal position (center / right) | t    |
+
+### 10 Commands
+
+| Command                  | Action                                             |
+|--------------------------|----------------------------------------------------|
+| `:Chdir`                 | `lcd` to the current buffer's directory and notify |
+| `:Chdir silent`          | same, without notification                         |
+| `:Run`                   | run the current file (see 5.3)                     |
+| `:Guard fmt`             | format the current buffer with guard.nvim          |
+| `:FzfLua …`              | fzf-lua pickers                                    |
+| `:lua vim.pack.update()` | update plugins and review changes in a split       |
+
+## Plugin list
+
 ```shell
 nvimdev/lspsaga.nvim
 saghen/blink.cmp
@@ -128,34 +217,59 @@ lewis6991/gitsigns.nvim
 nvimdev/indentmini.nvim
 ```
 
+Versions are pinned in `nvim-pack-lock.json`.
 
-### Dependencies
+## Dependencies
+
 ```shell
+# LSP
 bash-language-server
-clang
-lua
+clangd
 lua-language-server
-luarocks
 pyright
-python
-python-black
-python-pynvim
-shfmt
-tree-sitter-cli
 typescript-language-server
 vim-language-server
 vscode-css-languageserver
 vscode-html-languageserver
 vscode-json-languageserver
+
+# formatters (`;f`)
+clang-format
+black
+stylua
+shfmt
+
+# treesitter parsers (also installed by `tree-sitter-cli`)
+tree-sitter-cli
+
+# `:Run`
+gcc
+g++
+make
+python3
+luajit
+go
+node + live-server   # optional, `:Run html`
+typora               # optional, `:Run markdown`
+
+# explorer / pickers
 yazi
+fzf
+ripgrep
+
+# clipboard & image paste (X11)
 xclip
-im-select #if use wsl
+
+# IME (one of)
+fcitx5-remote   # Linux
+im-select       # WSL
 ```
 
 ## Thanks
+
 - [glepnir](https://github.com/glepnir/nvim)
 - [theniceboy](https://github.com/theniceboy/nvim/tree/lua-migration)
 
----
+## License
 
-### License MIT
+MIT

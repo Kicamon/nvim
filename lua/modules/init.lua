@@ -10,7 +10,7 @@ local function to_name(s)
 end
 
 local function load(pkg_name, events, cmd, config)
-  if not config then
+  if not (events or cmd or config) then
     return false
   end
   return function()

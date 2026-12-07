@@ -22,12 +22,23 @@ local function check_line_is_table(line_number)
 end
 
 local function line_to_cells(line)
-  local table_cells = {}
-  for cell in line:gmatch('([^|]+)%|') do
-    cell = cell:match('^%s*(.-)%s*$')
-    table.insert(table_cells, cell)
+  local body = line:match('^%s*|(.*)|%s*$') or line
+
+  local cells, start, i = {}, 1, 1
+  while i <= #body do
+    local char = body:sub(i, i)
+    if char == '\\' then
+      i = i + 2
+    elseif char == '|' then
+      cells[#cells + 1] = body:sub(start, i - 1):match('^%s*(.-)%s*$')
+      start, i = i + 1, i + 1
+    else
+      i = i + 1
+    end
   end
-  return table_cells
+  cells[#cells + 1] = body:sub(start):match('^%s*(.-)%s*$')
+
+  return cells
 end
 
 local function format_cell(cell, width)
