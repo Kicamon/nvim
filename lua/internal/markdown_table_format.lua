@@ -165,6 +165,10 @@ end
 local function format_markdown_table_lines()
   local current_line = api.nvim_get_current_line()
   local cursor_pos = api.nvim_win_get_cursor(0)
+  if current_line:sub(cursor_pos[2], cursor_pos[2]) == '\\' then
+    api.nvim_win_set_cursor(0, { cursor_pos[1], cursor_pos[2] + 1 })
+    return
+  end
   current_line = add_char_inline(current_line, '|', cursor_pos[2])
   api.nvim_buf_set_lines(0, cursor_pos[1] - 1, cursor_pos[1], true, { current_line })
 
