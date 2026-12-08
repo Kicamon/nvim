@@ -12,7 +12,13 @@ local switch = wsl
     check = 'fcitx5-remote',
   }
 
-local function status_map(status)
+local function get_input_status()
+  local f = io.popen(switch.check)
+  if f == nil then
+    return 0
+  end
+  local status = tonumber(f:read('*all'))
+  f:close()
   if status == 1033 then
     status = 1
   elseif status == 2052 then
@@ -22,8 +28,7 @@ local function status_map(status)
 end
 
 local function change_to_en()
-  local input_status = tonumber(io.popen(switch.check):read('*all'))
-  input_status = status_map(input_status)
+  local input_status = get_input_status()
   if input_status == 2 then
     input_toggle = 1
     vim.fn.system(switch.en)
@@ -31,8 +36,7 @@ local function change_to_en()
 end
 
 local function change_to_zh()
-  local input_status = tonumber(io.popen(switch.check):read('*all'))
-  input_status = status_map(input_status)
+  local input_status = get_input_status()
   if input_status ~= 2 and input_toggle == 1 then
     vim.fn.system(switch.zh)
     input_toggle = 0
