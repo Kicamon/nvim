@@ -376,7 +376,7 @@ end
 
 function pd.encoding()
   local result = {
-    stl = ('%s'):format(vim.o.ff .. ' ' .. vim.o.encoding),
+    stl = vim.o.ff .. ' ' .. vim.o.encoding,
     name = 'filencode',
     event = { 'RecordingEnter', 'RecordingLeave' },
   }
@@ -393,7 +393,7 @@ function pd.lnumcol()
     event = { 'BufEnter' },
   }
 
-  result.attr = stl_attr('StatlsLineLnum')
+  result.attr = stl_attr('StatusLineLnum')
   result.attr.italic = true
   return result
 end

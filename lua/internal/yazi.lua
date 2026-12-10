@@ -26,22 +26,15 @@ local function open_file(open, opt)
   if vim.fn.filereadable(vim.fn.expand(infos.tempname)) == 1 then
     local filenames = vim.fn.readfile(infos.tempname)
     for _, filename in ipairs(filenames) do
-      vim.cmd(open .. ' ' .. filename)
+      vim.cmd(open .. vim.fn.fnameescape(filename))
     end
   end
-end
-
-local function end_options()
-  vim.fn.delete(infos.tempname)
-  vim.cmd('silent! lcd ' .. infos.workpath)
 end
 
 local function yazi(open, opt)
   infos.workpath = vim.fn.getcwd()
   infos.filename = api.nvim_buf_get_name(0)
   infos.tempname = vim.fn.tempname()
-
-  vim.cmd('silent! lcd %:p:h')
 
   if infos.bufnr then
     float_opt.bufnr = infos.bufnr
@@ -59,7 +52,7 @@ local function yazi(open, opt)
         open_file(open, opt)
       end
       infos.winid = nil
-      end_options()
+      vim.fn.delete(infos.tempname)
     end,
   })
 end

@@ -33,7 +33,7 @@ local function load(pkg_name, events, cmd, config)
           config()
         end
         vim.cmd(('%s %s'):format(cmd, data.args))
-      end, { nargs = '?' })
+      end, { nargs = '*' })
     end
   end
 end
