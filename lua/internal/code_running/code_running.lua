@@ -6,8 +6,8 @@ local infos = {}
 ---get running command and running modus by filetype
 ---@return table {command: string, modus: string}
 local function get_commands(args)
-  local filename = expand('%')
-  local runfile = expand('%<')
+  local filename = expand('%:t')
+  local runfile = expand('%:t:r')
   local workspace = vim.lsp.buf.list_workspace_folders()[1] or ''
 
   local opt = vim.deepcopy(command[args])

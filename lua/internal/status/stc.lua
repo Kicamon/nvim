@@ -1,13 +1,30 @@
 local api = vim.api
 
+local function build_diagnostic_list(bufnr)
+  local map = {}
+  if vim.diagnostic.is_enabled({ bufnr = bufnr }) then
+    for _, d in ipairs(vim.diagnostic.get(bufnr)) do
+      local cur = map[d.lnum]
+      if not cur or d.severity < cur then
+        map[d.lnum] = d.severity
+      end
+    end
+  end
+  diagnostic_cache[bufnr] = map
+  diagnostic_flag[bufnr] = false
+end
+
 local function get_diagnostic_signs(bufnr, lnum)
-  local diagnostic = vim.diagnostic.get(bufnr, { lnum = lnum })
-  if #diagnostic == 0 then
+  if diagnostic_flag[bufnr] == nil or diagnostic_flag[bufnr] then
+    build_diagnostic_list(bufnr)
+  end
+  local diagnostic = diagnostic_cache[bufnr][lnum]
+  if diagnostic == nil then
     return '  '
   end
-  return ('%%#%s#%s%%*'):format(
-    'Diagnostic' .. vim.diagnostic.severity[diagnostic[1].severity],
-    diagnostic_signs[diagnostic[1].severity]
+  return ('%%#Diagnostic%s#%s %%*'):format(
+    vim.diagnostic.severity[diagnostic] or 'Hint',
+    diagnostic_signs[diagnostic] or '?'
   )
 end
 
@@ -19,20 +36,11 @@ local function show_break(lnum, virtnum)
 end
 
 local function get_git_signs(bufnr, lnum)
-  local mark = vim
-    .iter(
-      api.nvim_buf_get_extmarks(
-        bufnr,
-        -1,
-        { lnum, 0 },
-        { lnum, -1 },
-        { details = true, type = 'sign' }
-      )
-    )
-    :find(function(item)
-      return item[2] == lnum and item[4].sign_hl_group and item[4].sign_hl_group:find('GitSign')
-    end)
-  return not mark and '  ' or ('%%#%s#%s%%*'):format(mark[4].sign_hl_group, mark[4].sign_text)
+  if not package.loaded['gitsigns'] then
+    return '  '
+  end
+  local ok, s = pcall(require('gitsigns').statuscolumn, bufnr, lnum)
+  return ok and s or '  '
 end
 
 local function stc()
@@ -41,7 +49,7 @@ local function stc()
   return ('%s%%=%s%s'):format(
     get_diagnostic_signs(bufnr, lnum - 1),
     show_break(lnum, virtnum),
-    get_git_signs(bufnr, lnum - 1)
+    get_git_signs(bufnr, lnum)
   )
 end
 

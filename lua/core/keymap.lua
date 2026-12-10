@@ -113,8 +113,8 @@ local function index(self, key)
     end
 
     if opts.remap then
-      opts.noremap = true
       opts.remap = nil
+      opts.noremap = not opts.remap
     elseif opts.noremap == nil then
       opts.noremap = true
     end

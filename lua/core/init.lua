@@ -60,6 +60,9 @@ _G.icons = {
   TypeParameter = ' 󰅲 ',
 }
 _G.diagnostic_signs = { 'E', 'W', 'I', 'H' }
+_G.diagnostic_cache = {}
+_G.diagnostic_flag = {}
+_G.stc = require('internal.status.stc').stc
 
 require('core.options')
 require('modules')

@@ -33,7 +33,7 @@ end
 
 local function yazi(open, opt)
   infos.workpath = vim.fn.getcwd()
-  infos.filename = api.nvim_buf_get_name(0)
+  infos.filename = vim.fn.fnameescape(api.nvim_buf_get_name(0))
   infos.tempname = vim.fn.tempname()
 
   if infos.bufnr then

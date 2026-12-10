@@ -44,7 +44,7 @@ local function open_wiki()
   if vim.fn.filereadable(vim.fn.expand(index_path)) == 0 then
     vim.fn.jobstart(string.format('mkdir -p %s; touch %s', note_path, index_path))
   end
-  vim.cmd.edit(index_path)
+  vim.cmd.edit(vim.fn.fnameescape(index_path))
 end
 
 return {

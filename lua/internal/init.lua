@@ -99,30 +99,10 @@ au('BufRead', {
   end,
 })
 
-au('LspAttach', {
-  group = group,
-  callback = function()
-    -- work tools
-    require('internal.work_tools').wt()
-  end,
-})
-
-au('BufLeave', {
-  group = group,
-  callback = function()
-    if vim.bo.modified then
-      local ok, err = pcall(vim.cmd, 'silent write')
-      if not ok then
-        vim.notify('autosave failed: ' .. tostring(err), vim.log.levels.WARN)
-      end
-    end
-  end,
-})
-
 au('PackChanged', {
   group = group,
   callback = function(ev)
-    local name, active, kind = ev.data.spec.name, ev.data.spec.active, ev.data.spec.kind
+    local name, active, kind = ev.data.spec.name, ev.data.active, ev.data.kind
     if name == 'nvim-treesitter' then
       if not active then
         vim.cmd.packadd(name)
@@ -176,3 +156,8 @@ uc('Chdir', function(args)
   end
   vim.notify(('Form: %s\nTo: %s'):format(vim.fn.getcwd(), vim.fn.expand('%:p:h')))
 end, { nargs = '?' })
+
+-- update plugs
+uc('PackU', function()
+  vim.cmd('lua vim.pack.update(nil,{target="lockfile"})')
+end)

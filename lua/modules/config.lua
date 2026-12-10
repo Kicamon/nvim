@@ -123,7 +123,6 @@ config.gitsigens = function()
 end
 
 config.indentmini = function()
-  vim.opt.listchars:append({ tab = '  ' })
   require('indentmini').setup({
     char = '│',
     exclude = {
