@@ -51,7 +51,7 @@ local function running_window(opt, center)
     win:new_float(float_opt, true, true):bufopt('bufhidden', 'hide'):wininfo()
 
   api.nvim_create_autocmd('WinClosed', {
-    buffer = infos.bufnr,
+    buf = infos.bufnr,
     callback = function()
       if infos.winid and api.nvim_win_is_valid(infos.winid) then
         api.nvim_win_close(infos.winid, true)

@@ -80,7 +80,7 @@ au('TermOpen', { group = group, command = 'startinsert' })
 au('TextYankPost', {
   group = group,
   callback = function()
-    vim.highlight.on_yank({ higroup = 'Visual', timeout = 200 })
+    vim.hl.hl_op({ higroup = 'Visual', timeout = 200 })
     if vim.v.event.regname == '+' then
       vim.system({ 'xclip' }, { stdin = vim.fn.getreg('+') })
     end
