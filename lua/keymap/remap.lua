@@ -31,6 +31,11 @@ map.n({
   ['<right>'] = cmd('vertical res +5'),
   -- open vim config
   ['<leader>vim'] = cmd('edit $MYVIMRC | Chdir silent'),
+  -- multicursor
+  ['M'] = 'Q',
+  ['<esc>'] = cmd(
+    'nohlsearch | diffupdate | call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1) | normal! <C-L>'
+  ),
 })
 
 map.nox({

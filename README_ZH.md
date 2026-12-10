@@ -8,7 +8,7 @@
 
 一个精简、优先使用 Neovim 原生能力的个人配置。
 
-- 需要 **Neovim ≥ 0.12**（依赖 `vim.pack`、`vim.lsp.enable` / `vim.lsp.config`）
+- 需要 **Neovim ≥ 0.13**（依赖 `vim.pack`、`vim.lsp.enable` / `vim.lsp.config`）
 - 不使用插件管理器：插件通过 `vim.pack` 安装并锁定版本
   （`nvim-pack-lock.json`），由 `lua/modules/` 中约 50 行的懒加载层按需加载
 - 仅 8 个插件；配色、状态栏、状态列均为手写

@@ -54,9 +54,6 @@ end
 
 for key, val in pairs(keys) do
   vim.keymap.set({ 'i', 'c' }, key, function()
-    vim.schedule(function()
-      vim.cmd('redraw')
-    end)
     return update_pairs(key, val)
   end, { noremap = true, expr = true })
 end

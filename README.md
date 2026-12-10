@@ -8,7 +8,7 @@
 
 A small, native-first Neovim configuration.
 
-- **Neovim ≥ 0.12** required (`vim.pack`, `vim.lsp.enable` / `vim.lsp.config`)
+- **Neovim ≥ 0.13** required (`vim.pack`, `vim.lsp.enable` / `vim.lsp.config`)
 - No plugin manager: plugins are installed and version-pinned with `vim.pack`
   (`nvim-pack-lock.json`), lazily loaded by a ~50-line layer in `lua/modules/`
 - Only 8 plugins; colorscheme, statusline and statuscolumn are hand-written

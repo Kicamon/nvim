@@ -183,6 +183,7 @@ local function format_markdown_table_lines()
   local length = string.len(api.nvim_get_current_line())
   api.nvim_win_set_cursor(0, { cursor_pos[1], length })
 end
+
 return {
   format_markdown_table = format_markdown_table,
   format_markdown_table_lines = format_markdown_table_lines,
