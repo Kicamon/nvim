@@ -57,15 +57,6 @@ au('InsertEnter', {
   end,
 })
 
--- markdown_table_format
-au('InsertLeave', {
-  group = group,
-  pattern = '*.md',
-  callback = function()
-    require('internal.markdown_table_format').format_markdown_table()
-  end,
-})
-
 -- auto pairs
 au({ 'InsertEnter', 'CmdlineEnter' }, {
   group = group,

@@ -1,4 +1,5 @@
 local api, fn, ffi = vim.api, vim.fn, require('ffi')
+local align_pos = {}
 
 ffi.cdef([[
   typedef int32_t linenr_T;
@@ -12,13 +13,21 @@ local function table_insert(tab, cell, num)
   return tab
 end
 
-local function add_char_inline(line, char, pos)
-  return line:sub(1, pos) .. char .. line:sub(pos + 1)
-end
-
 local function check_line_is_table(line_number)
   local line = ffi.string(ffi.C.ml_get(line_number))
   return string.match(line, '^%s*|(.*)|%s*$')
+end
+
+local function is_separator(cells)
+  if not cells or #cells == 0 then
+    return false
+  end
+  for _, c in ipairs(cells) do
+    if c == '' or not (c:match('^:?%-*:?$') or c == '::') then
+      return false
+    end
+  end
+  return true
 end
 
 local function line_to_cells(line)
@@ -41,9 +50,17 @@ local function line_to_cells(line)
   return cells
 end
 
-local function format_cell(cell, width)
+local function format_cell(cell, width, index)
+  width = width - fn.strdisplaywidth(cell)
   cell = ' ' .. cell .. ' '
-  cell = cell .. string.rep(' ', width - fn.strdisplaywidth(cell) + 2)
+  local pos = align_pos and align_pos[index] or 0
+  if pos <= 1 then
+    cell = cell .. string.rep(' ', width)
+  elseif pos == 2 then
+    cell = string.rep(' ', width) .. cell
+  else
+    cell = string.rep(' ', math.floor(width / 2)) .. cell .. string.rep(' ', math.ceil(width / 2))
+  end
   return cell
 end
 
@@ -108,28 +125,39 @@ end
 
 local function format_separator_line(cells, width, indent)
   local line = indent .. '|'
-  for i = 1, #cells do
-    local left_char = cells[i]:sub(1, 1)
-    local right_char = cells[i]:sub(#cells[i])
+  for i = 1, #width do
+    local cell = cells[i] or '--'
+    local left_char, right_char = cell:sub(1, 1), cell:sub(#cell)
     local num = width[i]
     line = line .. left_char .. string.rep('-', num) .. right_char .. '|'
   end
   return line
 end
 
+local function align_init(cells, width)
+  align_pos = {}
+  for i = 1, #width do
+    local cell = cells[i] or '--'
+    local left_char, right_char = cell:sub(1, 1), cell:sub(#cell)
+    align_pos[i] = (left_char == ':' and 1 or 0) + (right_char == ':' and 2 or 0)
+  end
+end
+
 local function cells_to_table(cells, max_cells_width, indent)
   local lines = {}
+  align_init(cells[2], max_cells_width)
   for i = 1, #cells do
     local line = indent .. '|'
     if i == 2 then
       line = format_separator_line(cells[i], max_cells_width, indent)
     else
       for j = 1, #cells[i] do
-        line = line .. format_cell(cells[i][j], max_cells_width[j] or 0) .. '|'
+        line = line .. format_cell(cells[i][j], max_cells_width[j] or 0, j) .. '|'
       end
     end
     table.insert(lines, line)
   end
+  align_pos = nil
   return lines
 end
 
@@ -160,6 +188,10 @@ local function format_markdown_table(line)
     return
   end
   local table_infos = get_table_infos(line)
+  if not table_infos or not is_separator(table_infos.cells[2]) then
+    return
+  end
+
   local lines = cells_to_table(table_infos.cells, table_infos.max_cells_width, table_infos.indent)
   api.nvim_buf_set_lines(0, table_infos.table_start_row - 1, table_infos.table_end_row, true, lines)
 end
@@ -167,8 +199,6 @@ end
 local function format_markdown_table_lines()
   local current_line = api.nvim_get_current_line()
   local cursor_pos = api.nvim_win_get_cursor(0)
-  current_line = add_char_inline(current_line, '|', cursor_pos[2])
-  api.nvim_buf_set_lines(0, cursor_pos[1] - 1, cursor_pos[1], true, { current_line })
 
   if current_line:sub(cursor_pos[2], cursor_pos[2]) == '\\' then
     api.nvim_win_set_cursor(0, { cursor_pos[1], cursor_pos[2] + 1 })
@@ -177,7 +207,7 @@ local function format_markdown_table_lines()
 
   if check_line_is_table(fn.line('.')) then
     local table_infos = get_table_infos()
-    if cursor_pos[1] == table_infos.table_start_row then
+    if cursor_pos[1] == table_infos.table_start_row and is_separator(table_infos.cells[2]) then
       add_new_col(table_infos)
     end
     format_markdown_table()
