@@ -160,8 +160,3 @@ end, { nargs = '?' })
 uc('PackU', function()
   vim.cmd('lua vim.pack.update(nil,{target="lockfile"})')
 end)
-
--- markdown_table_format
-uc('Mtm', function()
-  require('internal.markdown_table_format').format_markdown_table_all()
-end)

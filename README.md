@@ -10,7 +10,8 @@ A small, native-first Neovim configuration.
 
 - **Neovim ≥ 0.13** required (`vim.pack`, `vim.lsp.enable` / `vim.lsp.config`)
 - No plugin manager: plugins are installed and version-pinned with `vim.pack`
-  (`nvim-pack-lock.json`), lazily loaded by a ~50-line layer in `lua/modules/`
+  (`nvim-pack-lock.json`), lazily loaded (with local-plugin support) by a
+  lightweight layer in `lua/modules/`
 - Only 8 plugins; colorscheme, statusline and statuscolumn are hand-written
 - CJK / IME friendly: CJK-aware cursor-word highlight, automatic IME switching,
   markdown table formatter
@@ -169,6 +170,7 @@ Defaults are overridable in `lua/internal/code_running/code_running_commands.lua
 | `<cr>`       | in markdown: open the link under cursor, or create a note from the selection | n, x |
 | `<leader>P`  | paste an image from clipboard as `![name](./img/name.png)`                   | n    |
 | `\|`         | in markdown: insert a column and reformat the table                          | i    |
+| `:Mtm`       | in markdown: format all tables in the current buffer                         | cmd  |
 
 Markdown insert-mode helpers (both `·` and `,` prefixes work):
 
@@ -205,6 +207,7 @@ Tables are reformatted automatically when leaving insert mode.
 | `:Chdir`                 | `lcd` to the current buffer's directory and notify         |
 | `:Chdir silent`          | same, without notification                                 |
 | `:Run`                   | run the current file (see 5.3)                             |
+| `:Mtm`                   | format all markdown tables in the buffer (markdown only)   |
 | `:Guard fmt`             | format the current buffer with guard.nvim                  |
 | `:FzfLua …`              | fzf-lua pickers                                            |
 | `:PackU`                 | sync plugins to `nvim-pack-lock.json` (`target="lockfile"`) |

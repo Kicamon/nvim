@@ -18,7 +18,7 @@ end
 
 local function check_line_is_table(line_number)
   local line = ffi.string(ffi.C.ml_get(line_number))
-  return string.match(line, '^|.*|$')
+  return string.match(line, '^%s*|(.*)|%s*$')
 end
 
 local function line_to_cells(line)
@@ -100,13 +100,14 @@ local function get_table_infos(line)
     find_table_range(cursor_pos, -1), find_table_range(cursor_pos, 1)
   table_infos.current_table =
     api.nvim_buf_get_lines(0, table_infos.table_start_row - 1, table_infos.table_end_row, true)
+  table_infos.indent = table_infos.current_table[1]:match('^(%s*)') or ''
   table_infos.cells = table_to_cells(table_infos.current_table)
   table_infos.max_cells_width = get_max_cells_width(table_infos.cells)
   return table_infos
 end
 
-local function format_separator_line(cells, width)
-  local line = '|'
+local function format_separator_line(cells, width, indent)
+  local line = indent .. '|'
   for i = 1, #cells do
     local left_char = cells[i]:sub(1, 1)
     local right_char = cells[i]:sub(#cells[i])
@@ -116,15 +117,15 @@ local function format_separator_line(cells, width)
   return line
 end
 
-local function cells_to_table(cells, max_cells_width)
+local function cells_to_table(cells, max_cells_width, indent)
   local lines = {}
   for i = 1, #cells do
-    local line = '|'
+    local line = indent .. '|'
     if i == 2 then
-      line = format_separator_line(cells[i], max_cells_width)
+      line = format_separator_line(cells[i], max_cells_width, indent)
     else
       for j = 1, #cells[i] do
-        line = line .. format_cell(cells[i][j], max_cells_width[j]) .. '|'
+        line = line .. format_cell(cells[i][j], max_cells_width[j] or 0) .. '|'
       end
     end
     table.insert(lines, line)
@@ -134,7 +135,7 @@ end
 
 local function add_new_col(table_infos)
   if #table_infos.current_table == 1 then
-    table.insert(table_infos.current_table, '|')
+    table.insert(table_infos.current_table, table_infos.indent .. '|')
   end
 
   if #table_infos.cells == 1 or #table_infos.cells[2] < #table_infos.cells[1] then
@@ -159,19 +160,20 @@ local function format_markdown_table(line)
     return
   end
   local table_infos = get_table_infos(line)
-  local lines = cells_to_table(table_infos.cells, table_infos.max_cells_width)
+  local lines = cells_to_table(table_infos.cells, table_infos.max_cells_width, table_infos.indent)
   api.nvim_buf_set_lines(0, table_infos.table_start_row - 1, table_infos.table_end_row, true, lines)
 end
 
 local function format_markdown_table_lines()
   local current_line = api.nvim_get_current_line()
   local cursor_pos = api.nvim_win_get_cursor(0)
+  current_line = add_char_inline(current_line, '|', cursor_pos[2])
+  api.nvim_buf_set_lines(0, cursor_pos[1] - 1, cursor_pos[1], true, { current_line })
+
   if current_line:sub(cursor_pos[2], cursor_pos[2]) == '\\' then
     api.nvim_win_set_cursor(0, { cursor_pos[1], cursor_pos[2] + 1 })
     return
   end
-  current_line = add_char_inline(current_line, '|', cursor_pos[2])
-  api.nvim_buf_set_lines(0, cursor_pos[1] - 1, cursor_pos[1], true, { current_line })
 
   if check_line_is_table(fn.line('.')) then
     local table_infos = get_table_infos()
@@ -179,10 +181,11 @@ local function format_markdown_table_lines()
       add_new_col(table_infos)
     end
     format_markdown_table()
+    local length = string.len(api.nvim_get_current_line())
+    api.nvim_win_set_cursor(0, { cursor_pos[1], length })
+  else
+    api.nvim_win_set_cursor(0, { cursor_pos[1], cursor_pos[2] + 1 })
   end
-
-  local length = string.len(api.nvim_get_current_line())
-  api.nvim_win_set_cursor(0, { cursor_pos[1], length })
 end
 
 local function format_markdown_table_all()

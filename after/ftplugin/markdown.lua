@@ -1,5 +1,5 @@
 local map = require('core.keymap')
-local function keymap(bufnr)
+local function init(bufnr)
   -- markdonw snippets
   map.i({
     ['<leader><leader>'] = '<esc>/<++><cr>:nohlsearch<cr>"_c4l',
@@ -57,5 +57,9 @@ local function keymap(bufnr)
   map.i('|', function()
     require('internal.markdown_table_format').format_markdown_table_lines()
   end, { buf = bufnr })
+
+  vim.api.nvim_buf_create_user_command(bufnr, 'Mtm', function()
+    require('internal.markdown_table_format').format_markdown_table_all()
+  end, { desc = 'Format all markdown tables' })
 end
-keymap(vim.api.nvim_get_current_buf())
+init(vim.api.nvim_get_current_buf())

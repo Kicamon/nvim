@@ -10,7 +10,7 @@
 
 - 需要 **Neovim ≥ 0.13**（依赖 `vim.pack`、`vim.lsp.enable` / `vim.lsp.config`）
 - 不使用插件管理器：插件通过 `vim.pack` 安装并锁定版本
-  （`nvim-pack-lock.json`），由 `lua/modules/` 中约 50 行的懒加载层按需加载
+  （`nvim-pack-lock.json`），由 `lua/modules/` 中的轻量加载层按需加载（支持本地插件）
 - 仅 8 个插件；配色、状态栏、状态列均为手写
 - 对中文 / 输入法友好：CJK 光标词高亮、自动切换输入法、markdown 表格格式化
 
@@ -168,6 +168,7 @@
 | `<cr>`       | 在 markdown 中：打开光标下的链接，或把选中文本创建为笔记 | n, x |
 | `<leader>P`  | 把剪贴板图片粘贴为 `![name](./img/name.png)`             | n    |
 | `\|`         | 在 markdown 中：插入一列并重新格式化表格                 | i    |
+| `:Mtm`       | 在 markdown 中：格式化当前 buffer 的所有表格             | cmd  |
 
 Markdown 插入模式快捷输入（`·` 和 `,` 两种前缀均可）：
 
@@ -204,6 +205,7 @@ Markdown 插入模式快捷输入（`·` 和 `,` 两种前缀均可）：
 | `:Chdir`                 | 切换到当前 buffer 所在目录并提示                  |
 | `:Chdir silent`          | 同上，但不提示                                    |
 | `:Run`                   | 运行当前文件（见 5.3）                            |
+| `:Mtm`                   | 格式化当前 buffer 的所有表格（仅 markdown）       |
 | `:Guard fmt`             | 用 guard.nvim 格式化当前 buffer                   |
 | `:FzfLua …`              | fzf-lua 选择器                                    |
 | `:PackU`                 | 按 `nvim-pack-lock.json` 同步插件（`lockfile`）   |
