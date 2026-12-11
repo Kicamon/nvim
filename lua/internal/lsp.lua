@@ -17,9 +17,6 @@ vim.schedule(function()
     virtual_text = {
       prefix = '❯',
     },
-  })
-
-  vim.diagnostic.config({
     signs = {
       text = diagnostic_signs,
     },

@@ -93,9 +93,9 @@ local function get_max_cells_width(cells)
   return width
 end
 
-local function get_table_infos()
+local function get_table_infos(line)
   local table_infos = {}
-  local cursor_pos = api.nvim_win_get_cursor(0)
+  local cursor_pos = line and { line, 0 } or api.nvim_win_get_cursor(0)
   table_infos.table_start_row, table_infos.table_end_row =
     find_table_range(cursor_pos, -1), find_table_range(cursor_pos, 1)
   table_infos.current_table =
@@ -153,11 +153,12 @@ local function add_new_col(table_infos)
   )
 end
 
-local function format_markdown_table()
-  if not check_line_is_table(fn.line('.')) then
+local function format_markdown_table(line)
+  line = line or fn.line('.')
+  if not check_line_is_table(line) then
     return
   end
-  local table_infos = get_table_infos()
+  local table_infos = get_table_infos(line)
   local lines = cells_to_table(table_infos.cells, table_infos.max_cells_width)
   api.nvim_buf_set_lines(0, table_infos.table_start_row - 1, table_infos.table_end_row, true, lines)
 end
@@ -184,7 +185,29 @@ local function format_markdown_table_lines()
   api.nvim_win_set_cursor(0, { cursor_pos[1], length })
 end
 
+local function format_markdown_table_all()
+  local ok, parser = pcall(vim.treesitter.get_parser, 0, 'markdown')
+  if not ok or not parser then
+    return
+  end
+
+  local query = vim.treesitter.query.parse('markdown', '(pipe_table) @table')
+  local starts = {}
+
+  for _, tree in ipairs(parser:parse()) do
+    for _, node in query:iter_captures(tree:root(), 0) do
+      local start_row = node:start() + 1
+      table.insert(starts, start_row)
+    end
+  end
+
+  for _, lnum in ipairs(starts) do
+    format_markdown_table(lnum)
+  end
+end
+
 return {
   format_markdown_table = format_markdown_table,
   format_markdown_table_lines = format_markdown_table_lines,
+  format_markdown_table_all = format_markdown_table_all,
 }

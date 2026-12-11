@@ -31,6 +31,22 @@ _G.lsp_fts = {
   'sh',
   'zsh',
 }
+_G.ts_fts = {
+  'bash',
+  'c',
+  'cpp',
+  'go',
+  'html',
+  'javascript',
+  'json',
+  'lua',
+  'markdown',
+  'markdown_inline',
+  'python',
+  'typescript',
+  'vim',
+  'vimdoc',
+}
 _G.icons = {
   Text = ' 󰉿 ',
   Method = ' 󰆧 ',

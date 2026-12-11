@@ -26,6 +26,20 @@ au('UIEnter', {
   end,
 })
 
+au('FileType', {
+  group = group,
+  pattern = ts_fts,
+  callback = function(opts)
+    local lang = vim.treesitter.language.get_lang(vim.bo[opts.buf].filetype)
+    if not lang then
+      return
+    end
+    if vim.treesitter.language.add(lang) then
+      vim.treesitter.start(opts.buf, lang)
+    end
+  end,
+})
+
 -- im_switch
 au('InsertLeave', {
   group = group,
@@ -108,22 +122,7 @@ au('PackChanged', {
         vim.cmd.packadd(name)
       end
       if kind == 'install' or kind == 'update' then
-        require(name).install({
-          'bash',
-          'c',
-          'cpp',
-          'go',
-          'html',
-          'javascript',
-          'lua',
-          'markdown',
-          'markdown_inline',
-          'python',
-          'typescript',
-          'vim',
-          'json',
-          'vimdoc',
-        }, { summary = true })
+        require(name).install(ts_fts, { summary = true })
       end
     end
   end,
@@ -160,4 +159,9 @@ end, { nargs = '?' })
 -- update plugs
 uc('PackU', function()
   vim.cmd('lua vim.pack.update(nil,{target="lockfile"})')
+end)
+
+-- markdown_table_format
+uc('Mtm', function()
+  require('internal.markdown_table_format').format_markdown_table_all()
 end)

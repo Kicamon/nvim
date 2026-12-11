@@ -26,7 +26,7 @@ local function open_file(open, opt)
   if vim.fn.filereadable(vim.fn.expand(infos.tempname)) == 1 then
     local filenames = vim.fn.readfile(infos.tempname)
     for _, filename in ipairs(filenames) do
-      vim.cmd(open .. vim.fn.fnameescape(filename))
+      vim.cmd(open .. ' ' .. vim.fn.fnameescape(filename))
     end
   end
 end
