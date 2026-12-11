@@ -43,6 +43,7 @@ o.fillchars = {
   eob = ' ',
 }
 o.cmdheight = 0
+o.showcmdloc = 'statusline'
 o.scrolloff = 8
 o.sidescrolloff = 8
 o.colorcolumn = '0'

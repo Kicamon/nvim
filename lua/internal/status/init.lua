@@ -1,4 +1,4 @@
-local co, api, iter, au = coroutine, vim.api, vim.iter, vim.api.nvim_create_autocmd
+local co, api, iter = coroutine, vim.api, vim.iter
 
 local function stl_format(name, val)
   return '%#Status' .. name .. '#' .. val .. '%*'
@@ -84,16 +84,6 @@ end
 
 vim.defer_fn(function()
   -- statuscolumn
-  au({ 'DiagnosticChanged', 'BufReadPost' }, {
-    callback = function(ev)
-      diagnostic_flag[ev.buf] = true
-    end,
-  })
-  au({ 'BufDelete', 'BufWipeout' }, {
-    callback = function(ev)
-      diagnostic_flag[ev.buf], diagnostic_cache[ev.buf] = nil, nil
-    end,
-  })
   vim.opt.stc = '%!v:lua.stc()'
   -- statusline
   local comps, events, pieces = default()
@@ -101,7 +91,7 @@ vim.defer_fn(function()
   for _, e in ipairs(vim.tbl_keys(events)) do
     local tmp, pattern = e:match('^(%S+)%s+(.+)$')
     tmp = tmp or e
-    au(tmp, {
+    api.nvim_create_autocmd(tmp, {
       pattern = pattern,
       callback = function(args)
         vim.schedule(function()

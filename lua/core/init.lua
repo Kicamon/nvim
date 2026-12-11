@@ -16,7 +16,6 @@ g.loaded_netrwPlugin = 1
 g.c_syntax_for_h = 1
 g.browser = 'chromium'
 g.workspace = ''
-_G.wsl = vim.fn.has('wsl') == 1
 _G.lsp_fts = {
   'c',
   'cpp',
@@ -60,8 +59,6 @@ _G.icons = {
   TypeParameter = ' 󰅲 ',
 }
 _G.diagnostic_signs = { 'E', 'W', 'I', 'H' }
-_G.diagnostic_cache = {}
-_G.diagnostic_flag = {}
 _G.stc = require('internal.status.stc').stc
 
 require('core.options')

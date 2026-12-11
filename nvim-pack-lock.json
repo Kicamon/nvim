@@ -22,7 +22,7 @@
       "src": "https://github.com/nvimdev/indentmini.nvim"
     },
     "lspsaga.nvim": {
-      "rev": "4ebacf8139dea3e63ab8b047f60f7dd1a9a92623",
+      "rev": "509a0f9ff1f9f976cdab2744393af4a265dca7d5",
       "src": "https://github.com/nvimdev/lspsaga.nvim"
     },
     "nvim-treesitter": {

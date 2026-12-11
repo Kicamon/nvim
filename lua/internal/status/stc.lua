@@ -1,4 +1,17 @@
 local api = vim.api
+local diagnostic_cache = {}
+local diagnostic_flag = {}
+
+api.nvim_create_autocmd({ 'DiagnosticChanged', 'BufReadPost' }, {
+  callback = function(ev)
+    diagnostic_flag[ev.buf] = true
+  end,
+})
+api.nvim_create_autocmd({ 'BufDelete', 'BufWipeout' }, {
+  callback = function(ev)
+    diagnostic_flag[ev.buf], diagnostic_cache[ev.buf] = nil, nil
+  end,
+})
 
 local function build_diagnostic_list(bufnr)
   local map = {}
@@ -22,7 +35,7 @@ local function get_diagnostic_signs(bufnr, lnum)
   if diagnostic == nil then
     return '  '
   end
-  return ('%%#Diagnostic%s#%s %%*'):format(
+  return ('%%#Diagnostic%s#%s%%*'):format(
     vim.diagnostic.severity[diagnostic] or 'Hint',
     diagnostic_signs[diagnostic] or '?'
   )

@@ -24,7 +24,9 @@ A small, native-first Neovim configuration.
 | `lua/modules/`    | plugin list, lazy loading, per-plugin setup                 |
 | `lua/internal/`   | self-written features (statusline, surround, jump, wiki, …) |
 | `lsp/`            | one config file per server, picked up by `vim.lsp.enable()` |
-| `after/ftplugin/` | filetype-local mappings (markdown)                          |
+| `snippets/`       | custom VSCode-style snippets for `blink.cmp`                |
+| `template/`       | project templates (`c`, `cpp`, `lua`, `python`)             |
+| `after/`          | filetype settings/mappings, treesitter queries, syntax      |
 | `colors/`         | `gruvbox` colorscheme                                       |
 
 ## Keyboard Shortcuts
@@ -33,31 +35,33 @@ A small, native-first Neovim configuration.
 
 ### 1 Base
 
-| Shortcut           | Action                                                      | Mode |
-|--------------------|-------------------------------------------------------------|------|
-| `W`                | save file                                                   | n    |
-| `Q`                | quit                                                        | n    |
-| `B`                | delete current buffer                                       | n    |
-| `Y`                | yank to system clipboard                                    | n, v |
-| `ca`               | copy whole buffer to system clipboard                       | n    |
-| `<leader>sc`       | toggle spell check                                          | n    |
-| `<leader>sw`       | toggle wrap                                                 | n    |
-| `<leader><leader>` | jump to the next `<++>` placeholder (insert: markdown only) | n, i |
-| `<leader>vim`      | open this config                                            | n    |
-| `<C-o>`            | leave terminal insert mode                                  | t    |
+| Shortcut           | Action                                                      | Mode    |
+|--------------------|-------------------------------------------------------------|---------|
+| `W`                | save file                                                   | n       |
+| `Q`                | quit                                                        | n       |
+| `B`                | delete current buffer                                       | n       |
+| `Y`                | yank to system clipboard                                    | n, x, o |
+| `ca`               | copy whole buffer to system clipboard                       | n       |
+| `M`                | enter multicursor / Ex-mapped `Q`                           | n       |
+| `<Esc>`            | clear search highlight, `diffupdate`, clear multicursors    | n       |
+| `<leader>sc`       | toggle spell check                                          | n       |
+| `<leader>sw`       | toggle wrap                                                 | n       |
+| `<leader><leader>` | jump to the next `<++>` placeholder (insert: markdown only) | n, i    |
+| `<leader>vim`      | open this config                                            | n       |
+| `<C-o>`            | leave terminal insert mode                                  | t       |
 
 ### 2 Move
 
 | Shortcut       | Action                                        | Mode    |
 |----------------|-----------------------------------------------|---------|
 | `j` / `k`      | `gj` / `gk` (screen line)                     | n       |
-| `H` / `L`      | go to start / end of line                     | n, v, o |
+| `H` / `L`      | go to start / end of line                     | n, x, o |
 | `J` / `K`      | scroll 10 lines down / up (`<C-d>` / `<C-u>`) | n       |
 | `s`            | quick jump by line number                     | n, v, o |
 | `<C-t>`        | toggle a mark and jump back to it             | n, i    |
 | `<C-h/j/k/l>`  | `<left>` / `<down>` / `<up>` / `<right>`      | i, c    |
-| `<C-a>`        | `<home>` (insert)                             | i, c    |
-| `<C-e>`        | `<end>` (insert)                              | i, c    |
+| `<C-a>`        | `<home>`                                      | i, c    |
+| `<C-e>`        | `<end>`                                       | i, c    |
 | `<up/down>`    | increase / decrease window height             | n       |
 | `<left/right>` | decrease / increase window width              | n       |
 
@@ -81,25 +85,25 @@ A small, native-first Neovim configuration.
 | `S`           | add surround chars                            | v    |
 | `cs`          | change surround chars                         | n    |
 | `rs`          | remove surround chars                         | n    |
-| `<leader>cc`  | toggle comment                                | n, v |
+| `<leader>cc`  | toggle comment                                | n, x |
 | `<leader>P`   | paste image from clipboard as markdown link   | n    |
 
-> `S` / `cs` / `rs` support `( [ { <` (padded), quotes and backtick.
+> `S` / `cs` / `rs` support `( [ { <` (compact), `) ] } >` (padded), quotes and backtick.
 
 ### 5 Coding
 
 #### 5.1 Editing / completion
 
-| Shortcut     | Action                                      | Mode |
-|--------------|---------------------------------------------|------|
-| `;f`         | format buffer (`:Guard fmt`)                | n, v |
-| `<Tab>`      | select next completion item / snippet fwd   | i    |
-| `<S-Tab>`    | select previous item / snippet back         | i    |
-| `<CR>`       | accept completion                           | i    |
-| `<C-o>`      | trigger / show completion                   | i    |
-| `if` / `af`  | select inner / outer function               | v, o |
-| `ic` / `ac`  | select inner / outer class                  | v, o |
-| `as`         | select enclosing scope                      | v, o |
+| Shortcut      | Action                                      | Mode |
+|---------------|---------------------------------------------|------|
+| `;f`          | format buffer (`:Guard fmt`)                | n, x |
+| `<Tab>`       | select next completion item / snippet fwd   | i    |
+| `<S-Tab>`     | select previous item / snippet back         | i    |
+| `<CR>`        | accept completion                           | i    |
+| `<C-o>`       | trigger / show completion                   | i    |
+| `if` / `af`   | select inner / outer function               | x, o |
+| `ic` / `ac`   | select inner / outer class                  | x, o |
+| `as`          | select enclosing scope                      | x, o |
 
 #### 5.2 LSP
 
@@ -162,27 +166,28 @@ Defaults are overridable in `lua/internal/code_running/code_running_commands.lua
 | Shortcut     | Action                                                                       | Mode |
 |--------------|------------------------------------------------------------------------------|------|
 | `<leader>ww` | open the note index (`~/Documents/study/Note`)                               | n    |
-| `<cr>`       | in markdown: open the link under cursor, or create a note from the selection | n, v |
+| `<cr>`       | in markdown: open the link under cursor, or create a note from the selection | n, x |
 | `<leader>P`  | paste an image from clipboard as `![name](./img/name.png)`                   | n    |
 | `\|`         | in markdown: insert a column and reformat the table                          | i    |
 
 Markdown insert-mode helpers (both `·` and `,` prefixes work):
 
-| Keys            | Action                          |
-|-----------------|---------------------------------|
-| `·b` / `,b`     | **bold**                        |
-| `·i` / `,i`     | *italic*                        |
-| `·s` / `,s`     | ~~strikethrough~~               |
-| `·h` / `,h`     | ==highlight==                   |
-| `·d` / `,d`     | `inline code`                   |
-| `·c` / `,c`     | fenced code block               |
-| `·m` / `,m`     | task list item                  |
-| `·a` / `,a`     | link                            |
-| `·p` / `,p`     | image                           |
-| `·l` / `,l`     | horizontal rule                 |
-| `·t` / `,t`     | `[toc]`                         |
-| `·1` … `·6`     | heading 1 … 6                   |
-| `《`, `（`, `“` | auto pair, cursor in the middle |
+| Keys                  | Action                          |
+|-----------------------|---------------------------------|
+| `·b` / `,b`           | **bold**                        |
+| `·i` / `,i`           | *italic*                        |
+| `·s` / `,s`           | ~~strikethrough~~               |
+| `·h` / `,h`           | ==highlight==                   |
+| `·d` / `,d`           | `inline code`                   |
+| `·c` / `,c`           | fenced code block               |
+| `·m` / `,m`           | task list item                  |
+| `·a` / `,a`           | link                            |
+| `·p` / `,p`           | image                           |
+| `·l` / `,l`           | horizontal rule                 |
+| `·t` / `,t`           | `[toc]`                         |
+| `·1` … `·6`           | heading 1 … 6                   |
+| `》`                  | blockquote (`> `)               |
+| `《`, `（`, `“` / `”` | auto pair, cursor in the middle |
 
 Tables are reformatted automatically when leaving insert mode.
 
@@ -195,14 +200,15 @@ Tables are reformatted automatically when leaving insert mode.
 
 ### 10 Commands
 
-| Command                  | Action                                             |
-|--------------------------|----------------------------------------------------|
-| `:Chdir`                 | `lcd` to the current buffer's directory and notify |
-| `:Chdir silent`          | same, without notification                         |
-| `:Run`                   | run the current file (see 5.3)                     |
-| `:Guard fmt`             | format the current buffer with guard.nvim          |
-| `:FzfLua …`              | fzf-lua pickers                                    |
-| `:lua vim.pack.update()` | update plugins and review changes in a split       |
+| Command                  | Action                                                     |
+|--------------------------|------------------------------------------------------------|
+| `:Chdir`                 | `lcd` to the current buffer's directory and notify         |
+| `:Chdir silent`          | same, without notification                                 |
+| `:Run`                   | run the current file (see 5.3)                             |
+| `:Guard fmt`             | format the current buffer with guard.nvim                  |
+| `:FzfLua …`              | fzf-lua pickers                                            |
+| `:PackU`                 | sync plugins to `nvim-pack-lock.json` (`target="lockfile"`) |
+| `:lua vim.pack.update()` | update plugins and review changes in a split               |
 
 ## Plugin list
 
@@ -229,9 +235,9 @@ lua-language-server
 pyright
 typescript-language-server
 vim-language-server
-vscode-css-languageserver
-vscode-html-languageserver
-vscode-json-languageserver
+vscode-css-language-server
+vscode-html-language-server
+vscode-json-language-server
 
 # formatters (`;f`)
 clang-format
