@@ -41,6 +41,10 @@ local function update_pairs(key, val)
   local mode = vim.fn.mode()
   local pair = get_pair(mode)
 
+  if vim.fn.reg_recording() ~= '' then
+    return key
+  end
+
   if key == '<cr>' and mode == 'i' and is_pair(pair) then
     return '<cr><c-o>O'
   elseif key == '<bs>' and is_pair(pair) then
