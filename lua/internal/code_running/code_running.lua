@@ -21,8 +21,11 @@ local function get_commands(args)
     opt.command = table.concat(opt.command, ' && ')
   end
 
-  opt.command =
-    opt.command:gsub('$filename', filename):gsub('$runfile', runfile):gsub('$workspace', workspace)
+  opt.command = opt.command
+    :gsub('$filename', filename)
+    :gsub('$runfile', runfile)
+    :gsub('$workspace', workspace)
+    :gsub('$args', opt.args and opt.args() or '')
 
   return opt
 end
@@ -99,7 +102,12 @@ local function running(args)
   local opt = get_commands(args)
   if opt then
     if opt.modus == 'job' then
-      vim.fn.jobstart(opt.command)
+      local job = vim.fn.jobstart(opt.command, {
+        on_exit = opt.on_exit,
+      })
+      if job > 0 and opt.on_start then
+        opt.on_start(job)
+      end
     elseif opt.modus == 'cmd' then
       vim.cmd(opt.command)
     else

@@ -42,6 +42,7 @@ o.fillchars = {
   diff = '╱',
   eob = ' ',
 }
+o.guicursor = 'n-c-sm:block,v:block-vCursor,i-ci-ve:ver25,r-cr-o:hor20'
 o.cmdheight = 0
 o.showcmdloc = 'statusline'
 o.scrolloff = 8

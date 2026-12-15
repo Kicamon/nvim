@@ -1,4 +1,5 @@
 local running_commands = {}
+local markdown = require('internal.markdown_preview')
 
 local commands = {
   ['c'] = {
@@ -47,8 +48,13 @@ local commands = {
     modus = 'job',
   },
   ['markdown'] = {
-    command = 'typora "$filename"',
+    command = 'mdr "$filename" --listen preview --line $args',
     modus = 'job',
+    on_start = markdown.on_start,
+    on_exit = markdown.on_exit,
+    args = function()
+      return vim.api.nvim_win_get_cursor(0)[1]
+    end,
   },
 }
 

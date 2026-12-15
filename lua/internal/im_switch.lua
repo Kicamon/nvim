@@ -46,19 +46,22 @@ local function change_to_zh()
   end
 end
 
-local function is_not_in_code_block() --markdown
-  local node_cursor = vim.treesitter.get_captures_at_cursor(0)
-  for _, v in pairs(node_cursor) do
-    if string.find(v, 'markup.link') or string.find(v, 'markup.raw') then
+local function not_in_code_block()
+  local node = vim.treesitter.get_node({ lang = 'markdown' })
+
+  while node do
+    local t = node:type()
+    if t == 'code_fence_content' or t:match('^code_block') then
       return false
     end
+    node = node:parent()
   end
   return true
 end
 
 local function filetype_checke()
   if vim.bo.filetype == 'markdown' then
-    return is_not_in_code_block()
+    return not_in_code_block()
   else
     return true
   end

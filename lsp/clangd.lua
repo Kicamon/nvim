@@ -88,9 +88,6 @@ return {
     },
     offsetEncoding = { 'utf-8', 'utf-16' },
   },
-  reuse_client = function(client, config)
-    return client.name == config.name
-  end,
   settings = {
     clangd = {
       Completion = {

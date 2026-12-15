@@ -151,3 +151,17 @@ end, { nargs = '?' })
 uc('PackU', function()
   vim.cmd('lua vim.pack.update(nil,{target="lockfile"})')
 end)
+
+-- treesitter getnode
+uc('Getnode', function()
+  local lang = vim.treesitter.language.get_lang(vim.bo[0].filetype)
+  if not lang then
+    return
+  end
+  local node = vim.treesitter.get_node({ lang = lang })
+  while node do
+    local t = node:type()
+    vim.notify(t)
+    node = node:parent()
+  end
+end, { nargs = '?' })

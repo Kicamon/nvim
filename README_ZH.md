@@ -9,8 +9,8 @@
 一个精简、优先使用 Neovim 原生能力的个人配置。
 
 - 需要 **Neovim ≥ 0.13**（依赖 `vim.pack`、`vim.lsp.enable` / `vim.lsp.config`）
-- 不使用插件管理器：插件通过 `vim.pack` 安装并锁定版本
-  （`nvim-pack-lock.json`），由 `lua/modules/` 中的轻量加载层按需加载（支持本地插件）
+- 使用内置的 `vim.pack` 安装插件，通过 `nvim-pack-lock.json` 锁定版本。
+  `lua/modules/` 支持按事件、命令或文件类型加载插件，本地插件在启动时加载。
 - 仅 8 个插件；配色、状态栏、状态列均为手写
 - 对中文 / 输入法友好：CJK 光标词高亮、自动切换输入法、markdown 表格格式化
 
@@ -25,7 +25,7 @@
 | `lsp/`            | 每个语言服务器一个配置文件，由 `vim.lsp.enable()` 加载 |
 | `snippets/`       | `blink.cmp` 使用的自定义 VSCode 风格代码片段           |
 | `template/`       | 项目模板（`c`、`cpp`、`lua`、`python`）                |
-| `after/`          | 文件类型配置/键位、treesitter 查询、语法高亮           |
+| `after/`          | 文件类型配置与键位、Tree-sitter 查询、语法高亮         |
 | `colors/`         | `gruvbox` 配色                                         |
 
 ## 快捷键
@@ -55,7 +55,7 @@
 |----------------|--------------------------------------------|---------|
 | `j` / `k`      | `gj` / `gk`（按显示行移动）                | n       |
 | `H` / `L`      | 跳到行首 / 行尾                            | n, x, o |
-| `J` / `K`      | 向下 / 向上滚动 10 行（`<C-d>` / `<C-u>`） | n       |
+| `J` / `K`      | 向下 / 向上滚动半屏（`<C-d>` / `<C-u>`）   | n       |
 | `s`            | 按行号快速跳转                             | n, v, o |
 | `<C-t>`        | 打标记 / 跳回标记                          | n, i    |
 | `<C-h/j/k/l>`  | 左 / 下 / 上 / 右方向键                    | i, c    |
@@ -131,8 +131,9 @@
 | `:Run make`   | 在项目根目录执行 `make test`           | cmd  |
 | `:Run center` | 在居中浮窗中运行                       | cmd  |
 
-内置命令（`:Run <name>`）：`c`、`cpp`、`c_lib`、`cpp_lib`、`go`、`python`、
-`lua`、`sh`、`html`、`markdown`、`make`，另支持 `center` 修饰符。
+`:Run` 会先保存当前文件。`:Run <name>` 支持 `c`、`cpp`、`c_lib`、`cpp_lib`、
+`go`、`python`、`lua`、`sh`、`html`、`markdown` 和 `make`。
+`center` 只影响在浮动终端中运行的命令。
 可在 `lua/internal/code_running/code_running_commands.lua` 中覆盖默认命令。
 
 ### 6 文件浏览与模糊查找
@@ -167,8 +168,11 @@
 | `<leader>ww` | 打开笔记索引（`~/Documents/study/Note`）                 | n    |
 | `<cr>`       | 在 markdown 中：打开光标下的链接，或把选中文本创建为笔记 | n, x |
 | `<leader>P`  | 把剪贴板图片粘贴为 `![name](./img/name.png)`             | n    |
-| `\|`         | 在 markdown 中：插入一列并重新格式化表格                 | i    |
+| `\|`         | 对齐当前表格，在表头输入时可新增一列                     | i    |
 | `:Mtm`       | 在 markdown 中：格式化当前 buffer 的所有表格             | cmd  |
+
+在 Markdown 文件中按 `<F5>` 或执行 `:Run markdown`，即可用 `mdr` 从光标所在行开始预览。
+预览窗口打开时，保存文件会刷新预览。
 
 Markdown 插入模式快捷输入（`·` 和 `,` 两种前缀均可）：
 
@@ -185,11 +189,14 @@ Markdown 插入模式快捷输入（`·` 和 `,` 两种前缀均可）：
 | `·p` / `,p`           | 图片                 |
 | `·l` / `,l`           | 分隔线               |
 | `·t` / `,t`           | `[toc]`              |
-| `·1` … `·6`           | 一到六级标题         |
+| `·1`–`·6`, `,1`–`,6`  | 一到六级标题         |
 | `》`                  | 引用块（`> `）       |
 | `《`, `（`, `“` / `”` | 自动成对，光标在中间 |
 
-离开插入模式时会自动重新格式化表格。
+退出插入模式时会自动对齐当前表格，保留列对齐方式并补齐缺少的单元格。
+在单元格中输入 `\|` 可保留竖线。`:Mtm` 依赖 Tree-sitter 的 `markdown` 解析器查找表格。
+
+在 `.md` 文件的围栏代码块内进入插入模式时，不会自动切回中文输入法。
 
 ### 9 终端
 
@@ -206,6 +213,7 @@ Markdown 插入模式快捷输入（`·` 和 `,` 两种前缀均可）：
 | `:Chdir silent`          | 同上，但不提示                                    |
 | `:Run`                   | 运行当前文件（见 5.3）                            |
 | `:Mtm`                   | 格式化当前 buffer 的所有表格（仅 markdown）       |
+| `:Getnode`               | 显示光标所在的 Tree-sitter 节点及各级父节点的类型 |
 | `:Guard fmt`             | 用 guard.nvim 格式化当前 buffer                   |
 | `:FzfLua …`              | fzf-lua 选择器                                    |
 | `:PackU`                 | 按 `nvim-pack-lock.json` 同步插件（`lockfile`）   |
@@ -246,8 +254,10 @@ black
 stylua
 shfmt
 
-# treesitter 解析器（也可由 `tree-sitter-cli` 安装）
+# 安装 Tree-sitter 解析器（还需要 C 编译器）
 tree-sitter-cli
+curl
+tar
 
 # `:Run`
 gcc
@@ -257,7 +267,7 @@ python3
 luajit
 go
 node + live-server   # 可选，`:Run html`
-typora               # 可选，`:Run markdown`
+mdr                  # 可选，`:Run markdown`，需支持 --listen 和 --remote
 
 # 文件浏览 / 选择器
 yazi
@@ -270,6 +280,15 @@ xclip
 # 输入法（二选一）
 fcitx5-remote   # Linux
 im-select       # WSL
+```
+
+## Tree-sitter 高亮
+
+`lua/core/init.lua` 中的 `ts_fts` 列出了启用 Tree-sitter 的文件类型。
+在 Neovim 中执行以下命令可安装列表中缺少的解析器：
+
+```vim
+:lua require('nvim-treesitter').install(ts_fts)
 ```
 
 ## 致谢

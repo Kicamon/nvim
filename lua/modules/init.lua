@@ -13,36 +13,45 @@ local function to_name(s)
   return vim.fs.basename(s)
 end
 
-local function load(pkg_name, events, cmd, config)
-  if not (events or cmd or config) then
+local function load(pkg_name, events, cmd, ft, config)
+  if not (events or cmd or ft) then
     return false
   end
+  local function active()
+    vim.cmd.packadd(pkg_name)
+    if config then
+      config()
+    end
+  end
   return function()
+    if ft then
+      api.nvim_create_autocmd('FileType', {
+        once = true,
+        pattern = ft,
+        callback = function()
+          active()
+        end,
+      })
+    end
     if events then
       api.nvim_create_autocmd(events, {
         once = true,
         callback = function()
-          vim.cmd.packadd(pkg_name)
-          if config then
-            config()
-          end
+          active()
         end,
       })
     end
     if cmd then
       api.nvim_create_user_command(cmd, function(data)
         api.nvim_del_user_command(cmd)
-        vim.cmd.packadd(pkg_name)
-        if config then
-          config()
-        end
+        active()
         vim.cmd(('%s %s'):format(cmd, data.args))
       end, { nargs = '*' })
     end
   end
 end
 
-local function local_load(pkg_name, events, cmd, config)
+local function local_load(pkg_name, config)
   local dir = vim.fn.expand(pkg_name)
   local function activate()
     vim.opt.rtp:prepend(dir)
@@ -50,17 +59,7 @@ local function local_load(pkg_name, events, cmd, config)
       config()
     end
   end
-  if cmd then
-    api.nvim_create_user_command(cmd, function(data)
-      api.nvim_del_user_command(cmd)
-      activate()
-      vim.cmd(('%s %s'):format(cmd, data.args))
-    end, { nargs = '*' })
-  elseif events then
-    api.nvim_create_autocmd(events, { once = true, callback = activate })
-  else
-    activate()
-  end
+  activate()
 end
 
 local function get_pack_info(info, version)
@@ -80,13 +79,13 @@ end
 local function packadd(info)
   local pkg_name, pkg_url = get_pack_info(info[1], info.version)
   if is_local(info[1]) then
-    local_load(info[1], info.events, info.cmd, info.config)
+    local_load(info[1], info.config)
   else
     vim.pack.add(
       pkg_url,
       vim.tbl_extend(
         'keep',
-        { load = load(pkg_name, info.events, info.cmd, info.config) } or {},
+        { load = load(pkg_name, info.events, info.cmd, info.ft, info.config) } or {},
         { confirm = false }
       )
     )
