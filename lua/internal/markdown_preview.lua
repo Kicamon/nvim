@@ -16,27 +16,32 @@ local function debounce(fn, delay)
 end
 
 local function set_au(bufnr)
-  local cmd = {
-    'mdr',
-    '--remote',
-    'preview',
-    '--line',
-    tostring(api.nvim_win_get_cursor(0)[1]),
-  }
   api.nvim_create_autocmd('CursorMoved', {
     buffer = bufnr,
     callback = debounce(function()
       if markdown_preview then
-        vim.system(cmd)
+        vim.system({
+          'mdr',
+          '--remote',
+          'preview',
+          '--line',
+          tostring(api.nvim_win_get_cursor(0)[1]),
+        })
       end
     end, 30),
   })
-  table.insert(cmd, '--reload')
   api.nvim_create_autocmd('BufWritePost', {
     buffer = bufnr,
     callback = function()
       if markdown_preview then
-        vim.system(cmd)
+        vim.system({
+          'mdr',
+          '--remote',
+          'preview',
+          '--reload',
+          '--line',
+          tostring(api.nvim_win_get_cursor(0)[1]),
+        })
       end
     end,
   })

@@ -106,7 +106,7 @@ local function running(args)
         on_exit = opt.on_exit,
       })
       if job > 0 and opt.on_start then
-        opt.on_start(job)
+        opt.on_start()
       end
     elseif opt.modus == 'cmd' then
       vim.cmd(opt.command)
