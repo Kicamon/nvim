@@ -180,13 +180,14 @@ end
 ---@param indent string leading whitespace of the table
 ---@return string[]
 local function cells_to_table(cells, max_cells_width, indent)
-  local lines = {}
-  align_init(cells[2], #max_cells_width)
+  local lines, width = {}, #max_cells_width
+  align_init(cells[2], width)
   for i = 1, #cells do
     local line = indent .. '|'
     if i == 2 then
       line = format_separator_line(cells[i], max_cells_width, indent)
     else
+      width = i == #cells and math.min(width, #max_cells_width) or #max_cells_width
       for j = 1, #max_cells_width do
         line = line .. format_cell(cells[i][j] or '', max_cells_width[j] or 0, j) .. '|'
       end
