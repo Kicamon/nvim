@@ -179,7 +179,7 @@ end
 ---@param max_cells_width integer[] display width of every column
 ---@param indent string leading whitespace of the table
 ---@return string[]
-local function cells_to_table(cells, max_cells_width, indent)
+local function cells_to_table(cells, max_cells_width, indent, table_start_row)
   local lines, width = {}, #max_cells_width
   align_init(cells[2], width)
   for i = 1, #cells do
@@ -187,8 +187,9 @@ local function cells_to_table(cells, max_cells_width, indent)
     if i == 2 then
       line = format_separator_line(cells[i], max_cells_width, indent)
     else
-      width = i == #cells and math.min(width, #max_cells_width) or #max_cells_width
-      for j = 1, #max_cells_width do
+      width = table_start_row + i - 1 == fn.line('.') and math.min(#cells[i], #max_cells_width)
+        or #max_cells_width
+      for j = 1, width do
         line = line .. format_cell(cells[i][j] or '', max_cells_width[j] or 0, j) .. '|'
       end
     end
@@ -235,7 +236,12 @@ local function format_markdown_table(line)
     return
   end
 
-  local lines = cells_to_table(table_infos.cells, table_infos.max_cells_width, table_infos.indent)
+  local lines = cells_to_table(
+    table_infos.cells,
+    table_infos.max_cells_width,
+    table_infos.indent,
+    table_infos.table_start_row
+  )
   api.nvim_buf_set_lines(0, table_infos.table_start_row - 1, table_infos.table_end_row, true, lines)
 end
 
